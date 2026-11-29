@@ -112,12 +112,12 @@
   (doom-themes-visual-bell-config))
 
 ;; 状态栏右侧显示时间（默认 load-average 关掉，干净一点）
-(setq display-time-format "%m-%d %H:%M"
+(setq display-time-format "%H:%M"
       display-time-default-load-average nil)
 (display-time-mode 1)
 
-;; 时间右对齐：mode-line-format 中 mode-line-format-right-align 之后的元素右对齐，
-;; %Z 显示 global-mode-string（display-time 写入的时间）。其余默认元素保持左对齐。
+;; 时间右对齐：mode-line-format 中 mode-line-format-right-align 之后的元素右对齐；
+;; mode-line-misc-info 显示 global-mode-string（display-time 写入的时间）。其余左对齐。
 (setq-default mode-line-format
               '("%e"
                 mode-line-front-space
@@ -134,9 +134,8 @@
                 (vc-mode vc-mode)
                 "  "
                 mode-line-modes
-                mode-line-misc-info
                 mode-line-format-right-align
-                "%Z"
+                mode-line-misc-info
                 mode-line-end-spaces))
 
 ;;; ---------- 行号 ----------

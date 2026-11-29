@@ -215,6 +215,9 @@
   (visual-fill-column-center-text t))
 
 ;; consult：搜索/跳转。与 vertico + marginalia 一套
+(setq consult-find-args "find . -not ( -path */.git/* -prune )")
+;; ↑ 默认会排除所有以 . 开头的隐藏文件（含 .emacs.d 和 .emacs.d/init.el）。
+;;   只排除 .git，其余隐藏文件/目录照常显示。
 (use-package consult
   :ensure t
   :bind

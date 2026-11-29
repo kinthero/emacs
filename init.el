@@ -252,6 +252,10 @@
   (("C-." . embark-act)
    ("C-;" . embark-dwim)))
 
+;; embark-consult：Embark + Consult 的集成（embark 的导出动作配合 consult 搜索命令）
+(use-package embark-consult
+  :ensure t)
+
 ;;; ---------- 终端模拟器 ----------
 
 ;; Ghostty 终端模拟器（libghostty-vt）

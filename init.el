@@ -109,6 +109,9 @@
 ;; 帧标题栏文本不显示
 (setq frame-title-format nil)
 
+;; 打开帮助文档时光标自动跳到 Help 窗口（always）
+(setq help-window-select t)
+
 ;; 字体：英文 FiraCode Nerd Font Mono + 中文 LXGW WenKai Mono GB
 (set-face-attribute 'default nil :family "FiraCode Nerd Font Mono" :height 140)
 (set-fontset-font "fontset-default" 'han "LXGW WenKai Mono GB")

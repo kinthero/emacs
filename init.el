@@ -31,16 +31,27 @@
 (set-default-coding-systems 'utf-8)
 
 ;; 编辑增强
+;; 选中区域直接输入即覆盖选区，不用先删再打
 (delete-selection-mode 1)
+;; 记住每个文件上次的光标位置，重开文件时恢复（通过 places 文件持久化）
 (save-place-mode 1)
+;; 关掉错误响铃的声音
 (setq ring-bell-function 'ignore)
+;; 全局缩进用空格而非 Tab 字符（和 tab-width 一起作用于新缓冲区）
 (setq-default indent-tabs-mode nil
               tab-width 4)
+;; TAB：'complete 行为 = 先缩进当前行，若该行已经缩进，再尝试补全光标处的东西
 (setq tab-always-indent 'complete)
+;; kill 之前不重复保存：kill ring 中不会存入和上次相同的内容
 (setq kill-do-not-save-duplicates t)
+;; 系统剪贴板内容会在 kill 前先存入 kill ring，避免被 Emacs kill 覆盖
 (setq save-interprogram-paste-before-kill t)
+;; 窗口分屏方向：
+;; - split-width-threshold 170：窗口宽度 ≥170 列时才允许左右（横向）分屏
+;; - split-height-threshold nil：禁止纵向（上下）分屏（除非当前窗口是唯一窗口或其余全是专用窗口）
 (setq split-width-threshold 170
       split-height-threshold nil)
+;; 光标靠近窗口边缘少于 5 行时提前滚动；scroll-conservatively 101 表示滚动尽量保守（少跳动）
 (setq scroll-margin 5
       scroll-conservatively 101)
 

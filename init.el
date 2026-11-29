@@ -170,7 +170,10 @@
   :config
   (setq org-startup-folded 'showeverything
         org-hide-emphasis-markers t
-        org-return-follows-link t))
+        org-return-follows-link t)
+  ;; org-babel：执行代码块（写笔记够用时默认只开 emacs-lisp）
+  (org-babel-do-load-languages
+   'org-block-list '((emacs-lisp . t))))
 
 ;;; ---------- 补全与快捷键提示 ----------
 
@@ -188,6 +191,48 @@
 (use-package which-key
   :ensure t
   :init (which-key-mode 1))
+
+;;; ---------- 现代体验（Consult / Marginalia / Embark / Diminish / Recentf / VFC）----------
+
+;; diminish：模式行上的 minor mode 名称压缩显示
+(use-package diminish
+  :ensure t
+  :config
+  (diminish 'vertico-mode)
+  (diminish 'which-key-mode)
+  (diminish 'display-line-numbers-mode))
+
+;; recentf：记住最近打开过的文件
+(recentf-mode 1)
+
+;; visual-fill-column：长文本列居中。只对 text/org 用——代码保持紧凑
+(use-package visual-fill-column
+  :ensure t
+  :hook ((text-mode . visual-fill-column-mode)
+         (org-mode . visual-fill-column-mode))
+  :custom
+  (visual-fill-column-width 74)
+  (visual-fill-column-center-text t))
+
+;; consult：搜索/跳转。与 vertico + marginalia 一套
+(use-package consult
+  :ensure t
+  :bind
+  (("C-x C-f" . consult-find)
+   ("C-x C-r" . consult-recent-file)
+   ("C-x b" . consult-buffer)))
+
+;; marginalia：补全弹窗边栏信息（consult 的一套）
+(use-package marginalia
+  :ensure t
+  :init (marginalia-mode))
+
+;; embark：统一的点选/描述/操作动词系统
+(use-package embark
+  :ensure t
+  :bind
+  (("C-." . embark-act)
+   ("C-;" . embark-dwim)))
 
 ;;; ---------- 终端模拟器 ----------
 

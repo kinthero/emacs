@@ -1,0 +1,179 @@
+;; -*- lexical-binding: t; -*-
+
+;;; ---------- 基础 ----------
+
+(require 'package)
+
+(add-to-list 'package-archives
+             '("melpa" . "https://melpa.org/packages/")
+             t)
+
+;; custom.el：Custom 保存自定义到这里。
+;; 只 setq 可以让 Custom 知道保存位置，加载（load）放到文件末尾
+;; —— 这样 init.el 里的设置作为基线，custom.el 里的值会覆盖它
+(setq custom-file (locate-user-emacs-file "custom.el"))
+
+;; 不在启动时刷新包列表（会卡在网络连接）。
+;; 需要更新时手动运行 M-x package-refresh-contents
+(package-initialize)
+
+(unless (package-installed-p 'use-package)
+  (package-refresh-contents)
+  (package-install 'use-package))
+
+(require 'use-package)
+
+;;; ---------- 基础配置 ----------
+
+;; 语言环境与编码：强制 UTF-8，避免 LANG=zh_CN.UTF-8 下 Emacs 进入
+;; Chinese-GBK 语言环境（从而把 default-input-method 改成 chinese-py-punct）
+(set-language-environment "UTF-8")
+(set-default-coding-systems 'utf-8)
+
+;; 编辑增强
+(delete-selection-mode 1)
+(save-place-mode 1)
+(setq ring-bell-function 'ignore)
+(setq-default indent-tabs-mode nil
+              tab-width 4)
+(setq tab-always-indent 'complete)
+(setq kill-do-not-save-duplicates t)
+(setq save-interprogram-paste-before-kill t)
+(setq split-width-threshold 170
+      split-height-threshold nil)
+(setq scroll-margin 5
+      scroll-conservatively 101)
+
+;; 文件自动刷新：外部修改（git pull、其他程序）时自动重新加载，
+;; 避免 buffer 显示过期内容
+(global-auto-revert-mode 1)
+
+;; 防止生成多余文件：备份与自动保存集中存到 ~/.emacs.d/{backups,auto-save}
+(setq backup-directory-alist
+      `(("." . ,(expand-file-name "backups/" user-emacs-directory))))
+(setq auto-save-file-name-transforms
+      `((".*" ,(expand-file-name "auto-save/" user-emacs-directory) t)))
+(setq create-lockfiles nil)
+
+;; elisp 括号自动补全
+(add-hook 'emacs-lisp-mode-hook #'electric-pair-local-mode)
+
+;;; ---------- 输入法（Rime/RiMEL）----------
+
+;; 启动时默认英文（不激活任何输入法）。
+;; 环境 LANG=zh_CN.UTF-8 时，Emacs 会把语言环境设成 Chinese-GBK，
+;; 自动把 default-input-method 设为 chinese-py-punct——这里显式覆盖回 rimel。
+;; 注意：default-input-method 只是 C-\ （toggle-input-method）的默认选择，
+;; 不会在启动时自动激活；启动后并未开启任何输入法。
+;; C-\ ：无 IM 时直接切换到 rimel，有 IM 时直接切回英文。
+(setq default-input-method "rimel")
+
+;; posframe（RiMEL 候选框用）
+(use-package posframe :ensure t)
+
+(use-package rimel
+  :ensure t
+  :custom
+  ;; 光标位置显示 commit-text-preview（候选中文），不显示原始拼音
+  (rimel-inline-preedit 'candidate)
+  ;; 候选框里去掉 [preedit] 前缀（不再显示全拼拼音）
+  (rimel-candidate-show-preedit nil)
+  (rimel-show-candidate 'posframe)
+  (rimel-posframe-properties
+   '(:internal-border-width 8
+     :left-fringe 8
+     :right-fringe 8))
+  ;; 自动切换中英文：代码区 / 字母后 / 大写字母时自动英文
+  (rimel-disable-predicates
+   '(rimel-predicate-prog-in-code-p
+     rimel-predicate-after-alphabet-char-p
+     rimel-predicate-current-uppercase-letter-p))
+  ;; 点石成金：光标前的拼音编码转中文（半角标点可切换全半角）
+  :config
+  ;; M-i → rimel-convert-string-at-point（注意 M-i 原为 tab-to-tab-stop，TAB 仍有效）
+  (global-set-key (kbd "M-i") #'rimel-convert-string-at-point))
+
+;;; ---------- UI / 外观 ----------
+
+;; 帧标题栏文本不显示
+(setq frame-title-format nil)
+
+;; 字体：英文 FiraCode Nerd Font Mono + 中文 LXGW WenKai Mono GB
+(set-face-attribute 'default nil :family "FiraCode Nerd Font Mono" :height 140)
+(set-fontset-font "fontset-default" 'han "LXGW WenKai Mono GB")
+
+;; 主题：doom-themes（去掉 mode-line 4px 不透明 box 行，使状态栏背景透明）
+(use-package doom-themes
+  :ensure t
+  :custom
+  (doom-one-padded-modeline nil)
+  :config
+  (load-theme 'doom-one t)
+  (doom-themes-visual-bell-config))
+
+;; 状态栏右侧显示时间（默认 load-average 关掉，干净一点）
+(setq display-time-format "%m-%d %H:%M"
+      display-time-default-load-average nil)
+(display-time-mode 1)
+
+;;; ---------- 行号 ----------
+
+;; 默认不显示行号；C-c u l 切换（相对行号）
+(setq display-line-numbers-type 'relative
+      display-line-numbers-width 4)
+
+(defun my/toggle-line-numbers ()
+  (interactive)
+  (display-line-numbers-mode 'toggle))
+
+(global-set-key (kbd "C-c u l") #'my/toggle-line-numbers)
+
+
+;;; ---------- Magit 与 Org（按需加载）----------
+
+;; Magit：Git 集成。:commands 使其延迟加载——只有首次真正执行
+;; magit-status / magit-log / magit-diff 时才加载，启动不需要。
+(use-package magit
+  :ensure t
+  :commands (magit-status magit-log magit-diff)
+  :config
+  ;; 传统的 Magit 入口键
+  (global-set-key (kbd "C-x g") #'magit-status))
+
+;; Org：笔记/大纲。:defer 延迟加载，仅在第一次打开 org 文件或运行
+;; org-mode 时才加载。
+(use-package org
+  :ensure t
+  :defer t
+  :config
+  (setq org-startup-folded 'showeverything
+        org-hide-emphasis-markers t
+        org-return-follows-link t))
+
+;;; ---------- 补全与快捷键提示 ----------
+
+(use-package vertico
+  :ensure t
+  :init (vertico-mode))
+
+(use-package orderless
+  :ensure t
+  :custom
+  (completion-styles '(orderless basic))
+  (completion-category-overrides '((file (styles partial-completion))))
+  (completion-pcm-leading-wildcard t))
+
+(use-package which-key
+  :ensure t
+  :init (which-key-mode 1))
+
+;;; ---------- 终端模拟器 ----------
+
+;; Ghostty 终端模拟器（libghostty-vt）
+(use-package ghostel
+  :ensure t
+  :custom
+  (ghostel-module-auto-install 'download))
+
+;;; custom.el 加载在最后：让用户在 Custom 里保存的设置覆盖 init.el 的基线
+(load custom-file 'noerror)

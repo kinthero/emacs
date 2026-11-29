@@ -215,13 +215,14 @@
   (visual-fill-column-center-text t))
 
 ;; consult：搜索/跳转。与 vertico + marginalia 一套
-(setq consult-find-args "find . -not ( -path */.git/* -prune )")
-;; ↑ 默认会排除所有以 . 开头的隐藏文件（含 .emacs.d 和 .emacs.d/init.el）。
-;;   只排除 .git，其余隐藏文件/目录照常显示。
+;; C-x C-f 走 fd：模糊匹配文件名（不用正则），且默认 respect .gitignore、
+;; 只排除 .git、隐藏文件（如 .emacs.d/init.el）照常显示
+(setq consult-fd-args '((if (executable-find "fdfind" 'remote) "fdfind" "fd")
+                          "--full-path --color=never --hidden --exclude .git"))
 (use-package consult
   :ensure t
   :bind
-  (("C-x C-f" . consult-find)
+  (("C-x C-f" . consult-fd)
    ("C-x C-r" . consult-recent-file)
    ("C-x b" . consult-buffer)))
 

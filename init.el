@@ -116,6 +116,29 @@
       display-time-default-load-average nil)
 (display-time-mode 1)
 
+;; 时间右对齐：mode-line-format 中 mode-line-format-right-align 之后的元素右对齐，
+;; %Z 显示 global-mode-string（display-time 写入的时间）。其余默认元素保持左对齐。
+(setq-default mode-line-format
+              '("%e"
+                mode-line-front-space
+                mode-line-mule-info
+                mode-line-client
+                mode-line-modified
+                mode-line-remote
+                mode-line-window-dedicated
+                mode-line-frame-identification
+                mode-line-buffer-identification
+                "   "
+                mode-line-position
+                (project-mode-line project-mode-line-format)
+                (vc-mode vc-mode)
+                "  "
+                mode-line-modes
+                mode-line-misc-info
+                mode-line-format-right-align
+                "%Z"
+                mode-line-end-spaces))
+
 ;;; ---------- 行号 ----------
 
 ;; 默认不显示行号；C-c u l 切换（相对行号）
